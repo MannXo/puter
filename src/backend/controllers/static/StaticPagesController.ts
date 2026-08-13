@@ -302,6 +302,17 @@ export class StaticPagesController extends PuterController {
                     [user.email],
                 );
 
+                // Take the address off every other row before confirming this
+                // one. The check above only rejects a rival that already
+                // confirmed and holds a password; unconfirmed placeholders on
+                // the same address survive it, and only one row may own an
+                // address once this one is confirmed.
+                await this.stores.user.unconfirmOthersByEmail(
+                    user.id,
+                    user.email as string,
+                    cleanEmail,
+                );
+
                 await this.stores.user.update(user.id, {
                     email_confirmed: 1,
                     requires_email_confirmation: 0,
